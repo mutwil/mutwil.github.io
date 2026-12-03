@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "edition": "intercept-sector1-demo",
+  "playableTiers": [
+    "drag"
+  ],
+  "sealedTiers": [
+    "span",
+    "apex"
+  ],
+  "devToolsIncluded": false
+}
