@@ -31,15 +31,22 @@
     splash.remove();
   }
 
+  function reducedMotion() {
+    return matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.classList.contains('reduced-motion');
+  }
+
   function finish() {
     if (!elapsed || !root.firstElementChild) return;
     ready.disconnect();
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        document.documentElement.classList.contains('reduced-motion')) {
-      remove();
-    } else {
-      splash.animate([{ opacity: 1 }, { opacity: 0 }], 350).onfinish = remove;
-    }
+    if (reducedMotion()) return remove();
+    // Fade the mark to black before revealing the title art.
+    logo.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 450, easing: 'ease-in-out', fill: 'forwards',
+    });
+    splash.animate([{ opacity: 1 }, { opacity: 0 }], {
+      delay: 450, duration: 550, easing: 'ease-in-out',
+    }).onfinish = remove;
   }
 
   function skip(event) {
@@ -55,6 +62,9 @@
   logo.onload = () => {
     // Keep the black screen until the full PNG has arrived, even on a slow link.
     splash.append(logo);
+    if (!reducedMotion()) logo.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 500, easing: 'ease-out',
+    });
     hold = setTimeout(() => {
       elapsed = true;
       finish();
